@@ -1,8 +1,8 @@
 # Wishly
 
-Phase 0 project setup only: React + Vite + TypeScript (strict), Tailwind CSS, ESLint, Prettier, and Vitest in `apps/web/`.
+Phase 1 frontend implementation: React + Vite + TypeScript (strict), Tailwind CSS v4, React Router, Zod env validation, Supabase client (PKCE Google OAuth), protected routes, basic responsive app shell, and static draft Privacy/Terms pages in `apps/web/`.
 
-No Wishly application features, routing, authentication, database schema, Supabase client, AI integration, or payment features are implemented in this phase.
+Database migrations (including `profiles`, `handle_new_user()`, RLS, and column-level grants) are **not** included or executed yet — they are gated on separate approval. Proposals P1–P7 remain deferred and unapproved.
 
 ## Requirements
 
@@ -20,8 +20,11 @@ Wishly/
 └── apps/
     └── web/              # React + Vite + TypeScript app
         ├── index.html
+        ├── vercel.json   # SPA rewrite + baseline security headers
         ├── package.json
         ├── package-lock.json
+        ├── public/
+        │   └── favicon.svg
         ├── tsconfig.json
         ├── tsconfig.app.json
         ├── tsconfig.node.json
@@ -30,13 +33,16 @@ Wishly/
         ├── .prettierrc
         ├── .prettierignore
         └── src/
-            ├── main.tsx
+            ├── app/              # AppShell, HomePage, DashboardPage, LegalPage, NotFoundPage
+            ├── features/auth/    # PKCE OAuth, AuthProvider, ProtectedRoute, Login, Callback
+            ├── lib/              # env validation, typed Supabase client, interim DB types
+            ├── styles/           # Tailwind v4 theme tokens
+            ├── test/             # Vitest setup
             ├── App.tsx
             ├── App.test.tsx
             ├── index.css
-            ├── vite-env.d.ts
-            └── test/
-                └── setup.ts
+            ├── main.tsx
+            └── vite-env.d.ts
 ```
 
 ## Setup
@@ -50,10 +56,16 @@ npm install
 
 ## Environment Variables
 
-Copy variable names from the root `.env.example` when backend phases begin. Do **not** commit any real `.env` file or secret.
+Copy variable names from the root `.env.example`. Do **not** commit any real `.env` file or secret.
 
-- **Web app (public client-side values):** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Place local values in `apps/web/.env.local` (ignored by Git). Never store secrets in `VITE_*` variables because Vite bundles them into client-side JavaScript.
-- **Server-only Edge Function secrets:** `SUPABASE_SERVICE_ROLE_KEY`, `AI_API_KEY`, and `ALLOWED_ORIGIN`. Configure these only in server/Edge Function secrets, never in `apps/web/.env*` or Git.
+- **Web app (public client-side values):** `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Place local development values in `apps/web/.env.local` (ignored by Git). Use only a Supabase publishable key (`sb_publishable_...`). **Never** place `sb_secret_...`, `service_role`, AI API keys, or OAuth client secrets in `VITE_*` variables because Vite bundles them into public client-side JavaScript.
+- **Server-only Edge Function secrets:** `SUPABASE_SERVICE_ROLE_KEY` (or `sb_secret_...`), `AI_API_KEY`, and `ALLOWED_ORIGIN`. Configure these only in server/Edge Function secrets, never in `apps/web/.env*` or Git.
+
+## Authentication Flow (PKCE)
+
+- `@supabase/supabase-js` is configured with `flowType: 'pkce'` and `detectSessionInUrl: false` to prevent duplicate automatic and manual code exchanges.
+- `/auth/callback` performs a single-flight `exchangeCodeForSession(code)` call (safe under React `StrictMode`), strips query parameters, and redirects to a validated `/app` path stored in `sessionStorage`.
+- If `apps/web/.env.local` is missing or the `profiles` table/trigger is not yet applied on `wishly-dev`, the app displays a clear setup/pending state instead of crashing or bypassing auth/RLS.
 
 ## Available Scripts
 
