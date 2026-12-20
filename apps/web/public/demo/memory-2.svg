@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Warm evening coffee cups by a window">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b173f" />
+      <stop offset="100%" stop-color="#5d2d52" />
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb86c" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#f07178" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)" />
+  <rect x="260" y="95" width="680" height="440" rx="28" fill="url(#glow)" fill-opacity="0.35" stroke="#ffd8a8" stroke-opacity="0.45" stroke-width="6" />
+  <line x1="600" y1="95" x2="600" y2="535" stroke="#ffd8a8" stroke-opacity="0.35" stroke-width="5" />
+  <circle cx="430" cy="240" r="32" fill="#fff1c1" fill-opacity="0.85" />
+  <circle cx="770" cy="210" r="8" fill="#ffe6b3" fill-opacity="0.8" />
+  <circle cx="835" cy="285" r="5" fill="#ffe6b3" fill-opacity="0.7" />
+  <rect x="0" y="610" width="1200" height="290" fill="#201028" />
+  <rect x="0" y="600" width="1200" height="16" fill="#46254a" />
+  <!-- Left cup -->
+  <path d="M390 545 h130 v75 a65 55 0 0 1 -130 0 z" fill="#fff4e6" />
+  <path d="M520 562 h24 a22 22 0 0 1 0 44 h-24" fill="none" stroke="#fff4e6" stroke-width="14" />
+  <path d="M430 515 q-18 -26 0 -52 q18 -26 0 -48" fill="none" stroke="#ffd8a8" stroke-width="7" stroke-linecap="round" stroke-opacity="0.7" />
+  <path d="M475 510 q-15 -22 0 -44 q15 -22 0 -42" fill="none" stroke="#ffd8a8" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
+  <!-- Right cup -->
+  <path d="M680 545 h130 v75 a65 55 0 0 1 -130 0 z" fill="#ffd8a8" />
+  <path d="M810 562 h24 a22 22 0 0 1 0 44 h-24" fill="none" stroke="#ffd8a8" stroke-width="14" />
+  <path d="M720 515 q16 -24 0 -48 q-16 -24 0 -44" fill="none" stroke="#fff4e6" stroke-width="7" stroke-linecap="round" stroke-opacity="0.7" />
+  <path d="M768 510 q14 -20 0 -40 q-14 -20 0 -38" fill="none" stroke="#fff4e6" stroke-width="6" stroke-linecap="round" stroke-opacity="0.5" />
+  <!-- Saucers -->
+  <ellipse cx="455" cy="676" rx="108" ry="18" fill="#d9c6c0" fill-opacity="0.85" />
+  <ellipse cx="745" cy="676" rx="108" ry="18" fill="#e5b887" fill-opacity="0.85" />
+</svg>

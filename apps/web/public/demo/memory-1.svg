@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Sunset over calm hills">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1654" />
+      <stop offset="48%" stop-color="#9e3b6f" />
+      <stop offset="78%" stop-color="#f28f5b" />
+      <stop offset="100%" stop-color="#ffd28a" />
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="58%" r="28%">
+      <stop offset="0%" stop-color="#fff6cc" stop-opacity="1" />
+      <stop offset="55%" stop-color="#ffca6b" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffca6b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)" />
+  <circle cx="600" cy="520" r="280" fill="url(#sun)" />
+  <circle cx="600" cy="520" r="105" fill="#fff1b8" />
+  <circle cx="210" cy="180" r="3" fill="#ffffff" fill-opacity="0.8" />
+  <circle cx="340" cy="120" r="2" fill="#ffffff" fill-opacity="0.65" />
+  <circle cx="880" cy="150" r="3" fill="#ffffff" fill-opacity="0.85" />
+  <circle cx="1010" cy="240" r="2.5" fill="#ffffff" fill-opacity="0.7" />
+  <path d="M0 640 Q280 510 560 610 T1200 570 L1200 900 L0 900 Z" fill="#4f2057" />
+  <path d="M0 710 Q320 600 680 710 T1200 675 L1200 900 L0 900 Z" fill="#31143d" />
+  <path d="M0 790 Q420 715 800 795 T1200 760 L1200 900 L0 900 Z" fill="#1b0b28" />
+</svg>

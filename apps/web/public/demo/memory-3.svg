@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Glowing lanterns over calm water under a starry sky">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1026" />
+      <stop offset="62%" stop-color="#1c2752" />
+      <stop offset="100%" stop-color="#2c3563" />
+    </linearGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd97d" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#ff9f43" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ff9f43" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#night)" />
+  <rect x="0" y="610" width="1200" height="290" fill="#101836" />
+  <circle cx="170" cy="140" r="3" fill="#ffffff" fill-opacity="0.9" />
+  <circle cx="420" cy="95" r="2.5" fill="#ffffff" fill-opacity="0.7" />
+  <circle cx="710" cy="120" r="3" fill="#ffffff" fill-opacity="0.8" />
+  <circle cx="960" cy="160" r="2.5" fill="#ffffff" fill-opacity="0.75" />
+  <circle cx="1070" cy="270" r="2" fill="#ffffff" fill-opacity="0.6" />
+  <!-- Lantern 1 -->
+  <circle cx="320" cy="360" r="95" fill="url(#lanternGlow)" />
+  <rect x="292" y="325" width="56" height="70" rx="18" fill="#ffd97d" />
+  <rect x="306" y="385" width="28" height="10" rx="4" fill="#ff9f43" />
+  <!-- Lantern 2 (center hero) -->
+  <circle cx="600" cy="260" r="135" fill="url(#lanternGlow)" />
+  <rect x="562" y="210" width="76" height="98" rx="22" fill="#ffe7a0" />
+  <rect x="580" y="298" width="40" height="12" rx="5" fill="#ff9f43" />
+  <!-- Lantern 3 -->
+  <circle cx="885" cy="400" r="85" fill="url(#lanternGlow)" />
+  <rect x="860" y="368" width="50" height="62" rx="16" fill="#ffd97d" />
+  <rect x="872" y="421" width="26" height="9" rx="4" fill="#ff9f43" />
+  <!-- Reflections on water -->
+  <ellipse cx="320" cy="690" rx="42" ry="8" fill="#ffca6b" fill-opacity="0.35" />
+  <ellipse cx="600" cy="725" rx="68" ry="12" fill="#ffe08a" fill-opacity="0.45" />
+  <ellipse cx="885" cy="675" rx="34" ry="7" fill="#ffca6b" fill-opacity="0.3" />
+  <ellipse cx="600" cy="795" rx="44" ry="7" fill="#ffe08a" fill-opacity="0.22" />
+</svg>

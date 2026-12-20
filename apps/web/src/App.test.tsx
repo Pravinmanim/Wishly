@@ -69,6 +69,15 @@ describe('App', () => {
     );
   });
 
+  it('renders a link to the demo surprise on the home page', () => {
+    renderAppAt('/');
+
+    const demoLink = screen.getByRole('link', {
+      name: 'Preview demo surprise',
+    });
+    expect(demoLink).toHaveAttribute('href', '/demo');
+  });
+
   it('renders a 404 page for unknown routes', () => {
     renderAppAt('/unknown-route');
 

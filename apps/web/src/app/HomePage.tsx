@@ -30,6 +30,12 @@ export function HomePage() {
             ? 'Open dashboard'
             : 'Sign in with Google'}
         </Link>
+        <Link
+          to="/demo"
+          className="rounded-lg border border-border-subtle bg-surface-elevated px-5 py-2.5 text-sm font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Preview demo surprise
+        </Link>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { AppShell } from './app/AppShell.tsx';
 import { DashboardPage } from './app/DashboardPage.tsx';
@@ -8,9 +9,31 @@ import { AuthCallbackPage } from './features/auth/AuthCallbackPage.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProtectedRoute } from './features/auth/ProtectedRoute.tsx';
 
+const RevealDemoPage = lazy(
+  () => import('./features/reveal/RevealDemoPage.tsx'),
+);
+
 export function App() {
   return (
     <Routes>
+      <Route
+        path="/demo"
+        element={
+          <Suspense
+            fallback={
+              <main
+                role="status"
+                aria-live="polite"
+                className="flex min-h-dvh items-center justify-center bg-surface text-sm text-ink-muted"
+              >
+                Loading surprise demo...
+              </main>
+            }
+          >
+            <RevealDemoPage />
+          </Suspense>
+        }
+      />
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
