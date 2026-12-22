@@ -25,6 +25,7 @@ import { LetterScene } from './scenes/LetterScene.tsx';
 import { OpeningScene } from './scenes/OpeningScene.tsx';
 import { WelcomeScene } from './scenes/WelcomeScene.tsx';
 import type { RevealEventName, RevealSurpriseData } from './types.ts';
+import { WishlyMomentModal } from '../sharing/WishlyMomentModal.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 import { useRevealAudio } from './useRevealAudio.ts';
 
@@ -114,6 +115,7 @@ function RevealPlayerInner({
   Pick<RevealPlayerProps, 'onEvent' | 'onCreateYours'>) {
   const [state, dispatch] = useReducer(revealReducer, INITIAL_REVEAL_STATE);
   const [tapBursts, setTapBursts] = useState<TapBurst[]>([]);
+  const [momentOpen, setMomentOpen] = useState(false);
   const burstIdRef = useRef(0);
   const burstTimersRef = useRef<number[]>([]);
   const reducedMotion = useReducedMotion();
@@ -132,6 +134,9 @@ function RevealPlayerInner({
 
   const { bg, accent, text } = data.templateConfig.palette;
   const onAccentText = useMemo(() => getAccessibleOnColor(accent), [accent]);
+  const defaultMomentTheme =
+    bg.toUpperCase() === '#2B1325' ? 'warm-rose' : 'midnight-gold';
+  const recipientFirstName = data.recipientName.trim().split(/\s+/)[0];
 
   useEffect(() => {
     const timers = burstTimersRef.current;
@@ -186,6 +191,7 @@ function RevealPlayerInner({
 
   const handleReplay = useCallback(() => {
     reportedCompletedRef.current = false;
+    setMomentOpen(false);
     audio.restart();
     dispatch({ type: 'REPLAY' });
   }, [audio]);
@@ -383,10 +389,19 @@ function RevealPlayerInner({
                 reducedMotion={reducedMotion}
                 onReplay={handleReplay}
                 onCreateYours={handleCreateYours}
+                onOpenMoment={() => setMomentOpen(true)}
               />
             ) : null}
           </AnimatePresence>
         </main>
+
+        <WishlyMomentModal
+          open={momentOpen}
+          occasion={data.occasion}
+          defaultTheme={defaultMomentTheme}
+          recipientFirstName={recipientFirstName}
+          onClose={() => setMomentOpen(false)}
+        />
       </div>
     </MotionConfig>
   );

@@ -12,6 +12,7 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute.tsx';
 const RevealDemoPage = lazy(
   () => import('./features/reveal/RevealDemoPage.tsx'),
 );
+const BuilderPage = lazy(() => import('./features/builder/BuilderPage.tsx'));
 
 export function App() {
   return (
@@ -42,6 +43,42 @@ export function App() {
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<DashboardPage />} />
+          <Route
+            path="/app/new"
+            element={
+              <Suspense
+                fallback={
+                  <main
+                    role="status"
+                    aria-live="polite"
+                    className="flex min-h-[50dvh] items-center justify-center text-sm text-ink-muted"
+                  >
+                    Loading builder...
+                  </main>
+                }
+              >
+                <BuilderPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/app/surprises/:id"
+            element={
+              <Suspense
+                fallback={
+                  <main
+                    role="status"
+                    aria-live="polite"
+                    className="flex min-h-[50dvh] items-center justify-center text-sm text-ink-muted"
+                  >
+                    Loading builder...
+                  </main>
+                }
+              >
+                <BuilderPage />
+              </Suspense>
+            }
+          />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

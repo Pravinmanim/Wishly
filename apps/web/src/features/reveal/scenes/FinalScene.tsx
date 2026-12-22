@@ -13,6 +13,7 @@ interface FinalSceneProps {
   reducedMotion: boolean;
   onReplay: () => void;
   onCreateYours: () => void;
+  onOpenMoment?: () => void;
 }
 
 export function FinalScene({
@@ -26,6 +27,7 @@ export function FinalScene({
   reducedMotion,
   onReplay,
   onCreateYours,
+  onOpenMoment,
 }: FinalSceneProps) {
   const handleEncoreConfetti = () => {
     if (reducedMotion) {
@@ -140,6 +142,29 @@ export function FinalScene({
           >
             Create your own surprise
           </Link>
+
+          {onOpenMoment ? (
+            <div className="mt-2 flex flex-col items-center gap-1.5 border-t border-white/15 pt-4">
+              <motion.button
+                type="button"
+                onClick={onOpenMoment}
+                whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                className="min-h-11 w-full rounded-full border px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  borderColor: `${accent}88`,
+                  backgroundColor: `${accent}18`,
+                  color: textColor,
+                  outlineColor: accent,
+                }}
+              >
+                Create My Wishly Moment ❤️
+              </motion.button>
+              <p className="text-xs opacity-75" style={{ color: textColor }}>
+                Save this beautiful moment and share the happiness.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <p className="mt-4 text-xs opacity-70" style={{ color: textColor }}>
