@@ -1,0 +1,10 @@
+# Wishly Supabase Edge Functions configuration
+
+[functions.publish-surprise]
+verify_jwt = true
+
+[functions.public-surprise]
+verify_jwt = false
+
+[functions.expire-sweep]
+verify_jwt = false

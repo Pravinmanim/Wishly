@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { parseClientEnv } from '../../lib/env.ts';
 import { supabase, supabaseConfigError } from '../../lib/supabase.ts';
 import {
   ALLOWED_MEDIA_MIME_TYPES,
@@ -432,6 +434,78 @@ export async function deleteSurpriseMedia(
 
   if (dbError) {
     throw mapDatabaseError(dbError);
+  }
+}
+
+export interface PublishedSurpriseLink {
+  surpriseId: string;
+  token: string;
+  sharePath: string;
+  expiresAt: string;
+}
+
+const publishResponseSchema = z.object({
+  surpriseId: z.string().uuid(),
+  token: z.string().min(1),
+  sharePath: z.string().startsWith('/s/'),
+  expiresAt: z.string().min(1),
+});
+
+export async function publishSurprise(
+  surpriseId: string,
+): Promise<PublishedSurpriseLink> {
+  const client = requireClient();
+  const env = parseClientEnv(import.meta.env);
+
+  const {
+    data: { session },
+    error: sessionError,
+  } = await client.auth.getSession();
+
+  if (sessionError || !session?.access_token) {
+    throw new Error('Please sign in again to publish.');
+  }
+
+  const response = await fetch(
+    `${env.supabaseUrl}/functions/v1/publish-surprise`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: env.supabasePublishableKey,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ surpriseId }),
+    },
+  );
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    message?: string;
+  };
+
+  if (!response.ok) {
+    if (payload.error === 'LETTER_REQUIRED') {
+      throw new Error(
+        payload.message ?? 'Please write a heartfelt letter before publishing.',
+      );
+    }
+    if (payload.error === 'SURPRISE_DISABLED') {
+      throw new Error('Disabled surprises cannot be published.');
+    }
+    throw new Error(payload.message ?? 'Could not publish surprise.');
+  }
+
+  return publishResponseSchema.parse(payload);
+}
+
+export async function unpublishSurprise(surpriseId: string): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.rpc('unpublish_surprise', {
+    p_surprise_id: surpriseId,
+  });
+  if (error) {
+    throw mapDatabaseError(error);
   }
 }
 

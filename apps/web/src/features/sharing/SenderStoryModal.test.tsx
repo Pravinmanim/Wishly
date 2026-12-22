@@ -97,7 +97,7 @@ describe('SenderStoryModal', () => {
       screen.getByRole('button', { name: 'Copy Surprise Link' }),
     ).toBeDisabled();
     expect(
-      screen.getByText(/Available after publishing is implemented/i),
+      screen.getByText(/Available after publishing or republishing/i),
     ).toBeInTheDocument();
 
     // Select Photo 1 -> downloads via storage_path, not signedUrl
@@ -236,5 +236,43 @@ describe('SenderStoryModal', () => {
     expect(
       await screen.findByText(/cannot contain private media paths or tokens/i),
     ).toBeInTheDocument();
+  });
+
+  it('enables Copy Surprise Link when a valid publicShareUrl is provided', async () => {
+    const events: string[] = [];
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText },
+    });
+
+    const publicUrl = `https://wishly.example/s/${'B'.repeat(43)}`;
+    render(
+      <SenderStoryModal
+        open={true}
+        occasion="birthday"
+        defaultTheme="midnight-gold"
+        recipientName="Priya"
+        senderName="Pravin"
+        closingMessage=""
+        media={[]}
+        publicShareUrl={publicUrl}
+        onClose={vi.fn()}
+        onEvent={(e) => events.push(e)}
+        renderCard={vi
+          .fn()
+          .mockResolvedValue(new Blob(['png'], { type: 'image/png' }))}
+      />,
+    );
+
+    await screen.findByAltText('Story card 9:16 preview');
+
+    const copyBtn = screen.getByRole('button', { name: 'Copy Surprise Link' });
+    expect(copyBtn).toBeEnabled();
+    fireEvent.click(copyBtn);
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(publicUrl);
+      expect(events).toContain('surprise_link_copied');
+    });
   });
 });

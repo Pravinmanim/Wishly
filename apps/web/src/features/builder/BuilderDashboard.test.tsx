@@ -161,12 +161,23 @@ describe('DashboardPage and BuilderPage', () => {
     const deleteSpy = vi
       .spyOn(builderApi, 'deleteSurprise')
       .mockResolvedValue(undefined);
+    const unpublishSpy = vi
+      .spyOn(builderApi, 'unpublishSurprise')
+      .mockResolvedValue(undefined);
 
     renderWithProviders('/app');
 
     expect(await screen.findByText('Early Supporter')).toBeInTheDocument();
     expect(screen.getByText('For Priya')).toBeInTheDocument();
     expect(screen.getByText('For Kavya')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unpublish' }));
+    await waitFor(() => {
+      expect(unpublishSpy).toHaveBeenCalledWith(
+        '50000000-0000-4000-8000-000000000005',
+        expect.anything(),
+      );
+    });
 
     // Only the draft row has a Delete button (published row does not).
     const deleteButtons = screen.getAllByRole('button', { name: 'Delete' });

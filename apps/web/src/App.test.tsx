@@ -63,7 +63,7 @@ describe('App', () => {
       screen.getByRole('heading', { name: 'Terms of Use' }),
     ).toBeInTheDocument();
     expect(document.body.textContent ?? '').toMatch(/free during launch/i);
-    expect(document.body.textContent ?? '').not.toMatch(/60 days/i);
+    expect(document.body.textContent ?? '').toMatch(/60 days/i);
     expect(document.body.textContent ?? '').not.toMatch(
       /free forever|always free|lifetime free|unlimited/i,
     );

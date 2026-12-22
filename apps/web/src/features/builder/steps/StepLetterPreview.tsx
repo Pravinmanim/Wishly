@@ -4,18 +4,24 @@ interface StepLetterPreviewProps {
   values: SurpriseFormValues;
   disabled: boolean;
   canPreview: boolean;
+  canPublish: boolean;
+  isPublishing: boolean;
   onChange: (patch: Partial<SurpriseFormValues>) => void;
   onOpenPreview: () => void;
   onOpenStoryCard: () => void;
+  onPublish: () => void;
 }
 
 export function StepLetterPreview({
   values,
   disabled,
   canPreview,
+  canPublish,
+  isPublishing,
   onChange,
   onOpenPreview,
   onOpenStoryCard,
+  onPublish,
 }: StepLetterPreviewProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -87,8 +93,8 @@ export function StepLetterPreview({
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-4">
         <p className="text-xs text-ink-muted">
-          Link publishing and sharing arrive in Phase 5. Your draft saves
-          automatically. You can export a Story greeting card now.
+          Published links stay active for 30 days. Write a heartfelt letter to
+          publish, or export a Story greeting card anytime.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -103,9 +109,17 @@ export function StepLetterPreview({
             type="button"
             disabled={!canPreview}
             onClick={onOpenPreview}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg border border-border-subtle bg-surface-elevated px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface disabled:opacity-50"
           >
             Preview surprise
+          </button>
+          <button
+            type="button"
+            disabled={!canPublish || isPublishing}
+            onClick={onPublish}
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink transition hover:bg-brand-hover disabled:opacity-50"
+          >
+            {isPublishing ? 'Publishing...' : 'Publish surprise'}
           </button>
         </div>
       </div>

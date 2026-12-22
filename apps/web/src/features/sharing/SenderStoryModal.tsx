@@ -7,9 +7,13 @@ import {
   type RenderShareCardOptions,
   renderShareCardToPng,
 } from './cardRenderer.ts';
-import { senderStoryCardSpecSchema } from './schemas.ts';
+import {
+  safePublicShareUrlSchema,
+  senderStoryCardSpecSchema,
+} from './schemas.ts';
 import {
   canShareCardFile,
+  copyShareUrl,
   downloadCardBlob,
   shareCardImage,
 } from './shareClient.ts';
@@ -29,6 +33,7 @@ export interface SenderStoryModalProps {
   senderName: string;
   closingMessage: string;
   media: ReadonlyArray<SurpriseMediaItem>;
+  publicShareUrl?: string;
   onClose: () => void;
   onEvent?: (eventName: SenderStoryEventName) => void;
   downloadPhoto?: (storagePath: string) => Promise<Blob>;
@@ -88,6 +93,7 @@ export function SenderStoryModal({
   senderName,
   closingMessage,
   media,
+  publicShareUrl,
   onClose,
   onEvent,
   downloadPhoto = defaultDownloadPrivatePhoto,
@@ -221,6 +227,12 @@ export function SenderStoryModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose, open]);
 
+  const validShareUrl = useMemo(() => {
+    if (!publicShareUrl) return undefined;
+    const parsed = safePublicShareUrlSchema.safeParse(publicShareUrl);
+    return parsed.success ? parsed.data : undefined;
+  }, [publicShareUrl]);
+
   if (!open) {
     return null;
   }
@@ -238,6 +250,21 @@ export function SenderStoryModal({
   const emit = (eventName: SenderStoryEventName) => {
     recordShareEvent(eventName);
     onEvent?.(eventName);
+  };
+
+  const handleCopySurpriseLink = async () => {
+    if (!validShareUrl) return;
+    try {
+      const outcome = await copyShareUrl(validShareUrl);
+      if (outcome.status === 'copied') {
+        emit('surprise_link_copied');
+        setStatusMessage('Surprise link copied.');
+      } else if (outcome.status === 'unsupported') {
+        setStatusMessage(outcome.message);
+      }
+    } catch {
+      setStatusMessage('Could not copy surprise link.');
+    }
   };
 
   const handleDownload = () => {
@@ -547,19 +574,30 @@ export function SenderStoryModal({
             Download Story
           </button>
 
-          <button
-            type="button"
-            disabled
-            title="Available after publishing is implemented."
-            className="min-h-10 cursor-not-allowed rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink-muted opacity-60"
-          >
-            Copy Surprise Link
-          </button>
+          {validShareUrl ? (
+            <button
+              type="button"
+              onClick={() => void handleCopySurpriseLink()}
+              className="min-h-10 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink hover:bg-surface-elevated"
+            >
+              Copy Surprise Link
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              title="Available after publishing is implemented."
+              className="min-h-10 cursor-not-allowed rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink-muted opacity-60"
+            >
+              Copy Surprise Link
+            </button>
+          )}
         </div>
 
         <p className="text-xs text-ink-muted">
-          Surprise link copying: Available after publishing is implemented.
-          Exported card CTA directs viewers to Wishly (<code>/</code>).
+          {validShareUrl
+            ? 'Surprise link ready to copy. Exported card CTA directs viewers to Wishly (/).'
+            : 'Surprise link copying: Available after publishing or republishing. Exported card CTA directs viewers to Wishly (/).'}
         </p>
 
         <p

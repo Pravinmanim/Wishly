@@ -4,12 +4,14 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/useAuth.ts';
 import { RevealPlayer } from '../reveal/RevealPlayer.tsx';
 import { SenderStoryModal } from '../sharing/SenderStoryModal.tsx';
+import { PublishDialog } from './PublishDialog.tsx';
 import {
   createSurpriseDraft,
   deleteSurpriseMedia,
   fetchCatalogues,
   fetchMyUsage,
   fetchSurpriseWithMedia,
+  publishSurprise,
   recordMorePhotosInterest,
   updateSurpriseDraft,
   updateSurpriseMedia,
@@ -53,6 +55,11 @@ export default function BuilderPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [publishedInfo, setPublishedInfo] = useState<{
+    shareUrl: string;
+    expiresAt: string;
+  } | null>(null);
+  const [publishDialogOpen, setPublishDialogOpen] = useState(false);
 
   const objectUrlsRef = useRef<string[]>([]);
 
@@ -324,6 +331,34 @@ export default function BuilderPage() {
     },
   });
 
+  const publishMutation = useMutation({
+    mutationFn: async () => {
+      if (!form) {
+        throw new Error('Surprise details are incomplete.');
+      }
+      const id = (await autosave.flushNow(form)) ?? draftId;
+      if (!id) {
+        throw new Error('Please complete Step 1 details before publishing.');
+      }
+      return publishSurprise(id);
+    },
+    onSuccess: (res) => {
+      const fullUrl = `${window.location.origin}${res.sharePath}`;
+      setPublishedInfo({ shareUrl: fullUrl, expiresAt: res.expiresAt });
+      setPublishDialogOpen(true);
+      setActionError(null);
+      void queryClient.invalidateQueries({ queryKey: ['surprises'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['surprise', res.surpriseId],
+      });
+    },
+    onError: (error) => {
+      setActionError(
+        error instanceof Error ? error.message : 'Could not publish surprise.',
+      );
+    },
+  });
+
   useEffect(() => {
     if (!previewOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -547,6 +582,12 @@ export default function BuilderPage() {
             values={form}
             disabled={isDisabled}
             canPreview={Boolean(revealPreviewData)}
+            canPublish={
+              !isDisabled &&
+              Boolean(draftId) &&
+              form.letter_text.trim().length > 0
+            }
+            isPublishing={publishMutation.isPending}
             onChange={handleFormChange}
             onOpenPreview={() => {
               void autosave.flushNow(form);
@@ -556,6 +597,7 @@ export default function BuilderPage() {
               void autosave.flushNow(form);
               setStoryOpen(true);
             }}
+            onPublish={() => publishMutation.mutate()}
           />
         ) : null}
 
@@ -634,9 +676,22 @@ export default function BuilderPage() {
           senderName={form.sender_name}
           closingMessage={form.closing_message}
           media={media}
+          publicShareUrl={publishedInfo?.shareUrl}
           onClose={() => setStoryOpen(false)}
         />
       ) : null}
+
+      <PublishDialog
+        open={publishDialogOpen}
+        shareUrl={publishedInfo?.shareUrl ?? null}
+        expiresAt={publishedInfo?.expiresAt ?? null}
+        recipientName={form.recipient_name}
+        onClose={() => setPublishDialogOpen(false)}
+        onCreateStoryCard={() => {
+          setPublishDialogOpen(false);
+          setStoryOpen(true);
+        }}
+      />
     </section>
   );
 }

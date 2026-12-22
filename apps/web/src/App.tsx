@@ -12,6 +12,9 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute.tsx';
 const RevealDemoPage = lazy(
   () => import('./features/reveal/RevealDemoPage.tsx'),
 );
+const PublicSurprisePage = lazy(
+  () => import('./features/reveal/PublicSurprisePage.tsx'),
+);
 const BuilderPage = lazy(() => import('./features/builder/BuilderPage.tsx'));
 
 export function App() {
@@ -32,6 +35,24 @@ export function App() {
             }
           >
             <RevealDemoPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/s/:token"
+        element={
+          <Suspense
+            fallback={
+              <main
+                role="status"
+                aria-live="polite"
+                className="flex min-h-dvh items-center justify-center bg-surface text-sm text-ink-muted"
+              >
+                Unwrapping your surprise...
+              </main>
+            }
+          >
+            <PublicSurprisePage />
           </Suspense>
         }
       />

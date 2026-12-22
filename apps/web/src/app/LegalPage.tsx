@@ -53,9 +53,10 @@ export function LegalPage({ kind }: LegalPageProps) {
       </p>
 
       <p>
-        When publishing features launch, published surprise links are planned to
-        expire 30 days after publishing, and photo limits apply (up to 5 photos
-        per surprise).
+        Published surprise links expire 30 days after publishing, and photo
+        limits apply (up to 5 photos per surprise). Unpublished drafts and
+        unpublished surprises that remain inactive for 60 days may be
+        automatically deleted along with their uploaded photos.
       </p>
 
       <p>

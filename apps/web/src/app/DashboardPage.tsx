@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../features/auth/useAuth.ts';
+import { PublishDialog } from '../features/builder/PublishDialog.tsx';
 import {
   deleteSurprise,
   fetchCatalogues,
   fetchMySurprises,
   fetchMyUsage,
+  publishSurprise,
+  unpublishSurprise,
 } from '../features/builder/api.ts';
 import type { SurpriseStatus } from '../features/builder/schemas.ts';
 
@@ -22,7 +25,12 @@ export function DashboardPage() {
   const { profileState, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [publishedInfo, setPublishedInfo] = useState<{
+    shareUrl: string;
+    expiresAt: string;
+    recipientName: string;
+  } | null>(null);
 
   const isLoaded = profileState.status === 'loaded';
 
@@ -49,13 +57,58 @@ export function DashboardPage() {
     mutationFn: deleteSurprise,
     onSuccess: () => {
       setConfirmDeleteId(null);
-      setDeleteError(null);
+      setActionError(null);
       void queryClient.invalidateQueries({ queryKey: ['surprises'] });
       void queryClient.invalidateQueries({ queryKey: ['my_usage'] });
     },
     onError: (error) => {
-      setDeleteError(
+      setActionError(
         error instanceof Error ? error.message : 'Could not delete surprise.',
+      );
+    },
+  });
+
+  const publishMutation = useMutation({
+    mutationFn: async (item: {
+      id: string;
+      recipient_name: string;
+      letter_text: string;
+    }) => {
+      if (!item.letter_text.trim()) {
+        throw new Error(
+          'Please write a heartfelt letter in the builder before publishing.',
+        );
+      }
+      const res = await publishSurprise(item.id);
+      return {
+        shareUrl: `${window.location.origin}${res.sharePath}`,
+        expiresAt: res.expiresAt,
+        recipientName: item.recipient_name,
+      };
+    },
+    onSuccess: (info) => {
+      setActionError(null);
+      setPublishedInfo(info);
+      void queryClient.invalidateQueries({ queryKey: ['surprises'] });
+    },
+    onError: (error) => {
+      setActionError(
+        error instanceof Error ? error.message : 'Could not publish surprise.',
+      );
+    },
+  });
+
+  const unpublishMutation = useMutation({
+    mutationFn: unpublishSurprise,
+    onSuccess: () => {
+      setActionError(null);
+      void queryClient.invalidateQueries({ queryKey: ['surprises'] });
+    },
+    onError: (error) => {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : 'Could not unpublish surprise.',
       );
     },
   });
@@ -179,12 +232,12 @@ export function DashboardPage() {
         <div className="rounded-xl border border-border-subtle bg-surface-elevated p-6 shadow-xs">
           <h2 className="text-lg font-semibold text-ink">Your surprises</h2>
 
-          {deleteError ? (
+          {actionError ? (
             <div
               role="alert"
               className="mt-3 rounded-lg border border-danger-border bg-danger-surface px-4 py-2 text-xs text-danger-ink"
             >
-              {deleteError}
+              {actionError}
             </div>
           ) : null}
 
@@ -233,6 +286,26 @@ export function DashboardPage() {
                         {item.status === 'disabled' ? 'View' : 'Edit'}
                       </Link>
 
+                      {item.status === 'published' ? (
+                        <button
+                          type="button"
+                          disabled={unpublishMutation.isPending}
+                          onClick={() => unpublishMutation.mutate(item.id)}
+                          className="rounded-lg border border-border-subtle px-3 py-1.5 font-medium text-ink hover:bg-surface-elevated disabled:opacity-50"
+                        >
+                          Unpublish
+                        </button>
+                      ) : item.status !== 'disabled' ? (
+                        <button
+                          type="button"
+                          disabled={publishMutation.isPending}
+                          onClick={() => publishMutation.mutate(item)}
+                          className="rounded-lg bg-brand px-3 py-1.5 font-medium text-brand-ink hover:bg-brand-hover disabled:opacity-50"
+                        >
+                          {item.status === 'draft' ? 'Publish' : 'Republish'}
+                        </button>
+                      ) : null}
+
                       {canDelete ? (
                         confirmDeleteId === item.id ? (
                           <span className="flex items-center gap-1.5">
@@ -270,6 +343,14 @@ export function DashboardPage() {
           )}
         </div>
       ) : null}
+      <PublishDialog
+        open={Boolean(publishedInfo)}
+        shareUrl={publishedInfo?.shareUrl ?? null}
+        expiresAt={publishedInfo?.expiresAt ?? null}
+        recipientName={publishedInfo?.recipientName ?? 'Friend'}
+        onClose={() => setPublishedInfo(null)}
+        onCreateStoryCard={() => setPublishedInfo(null)}
+      />
     </section>
   );
 }
