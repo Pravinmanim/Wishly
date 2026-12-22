@@ -1,8 +1,14 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { trackEvent } from '../features/analytics/track.ts';
 import { useAuth } from '../features/auth/useAuth.ts';
 
 export function HomePage() {
   const { status } = useAuth();
+
+  useEffect(() => {
+    void trackEvent('landing_viewed');
+  }, []);
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col items-start gap-6 px-4 py-16">

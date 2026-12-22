@@ -509,13 +509,86 @@ export async function unpublishSurprise(surpriseId: string): Promise<void> {
   }
 }
 
-export async function recordMorePhotosInterest(): Promise<void> {
+export type AiWishStyle = 'warm' | 'playful' | 'poetic' | 'short';
+
+export interface GenerateWishInput {
+  surpriseId?: string;
+  relationshipSlug: string;
+  occasionSlug: string;
+  language: 'en' | 'ta' | 'tanglish';
+  style: AiWishStyle;
+  recipientName: string;
+  senderName: string;
+  memoryHint?: string;
+}
+
+export interface GeneratedWishResult {
+  letterText: string;
+  closingMessage: string;
+}
+
+const generateWishResponseSchema = z.object({
+  letterText: z.string().min(1).max(2000),
+  closingMessage: z.string().max(240).default(''),
+});
+
+export async function generateWish(
+  input: GenerateWishInput,
+): Promise<GeneratedWishResult> {
+  const client = requireClient();
+  const env = parseClientEnv(import.meta.env);
+
+  const {
+    data: { session },
+    error: sessionError,
+  } = await client.auth.getSession();
+
+  if (sessionError || !session?.access_token) {
+    throw new Error('Please sign in again to use AI wish suggestions.');
+  }
+
+  const response = await fetch(
+    `${env.supabaseUrl}/functions/v1/generate-wish`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: env.supabasePublishableKey,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    message?: string;
+  };
+
+  if (!response.ok) {
+    throw new Error(payload.message ?? 'Could not generate a wish right now.');
+  }
+
+  return generateWishResponseSchema.parse(payload);
+}
+
+export type PremiumFeatureKey =
+  'premium_themes' | 'remove_footer' | 'more_photos' | 'longer_link';
+
+export async function recordPremiumInterest(
+  featureKey: PremiumFeatureKey,
+  source: string,
+): Promise<void> {
   const client = requireClient();
   const { error } = await client.rpc('record_premium_interest', {
-    p_feature_key: 'more_photos',
-    p_source: 'photo_step',
+    p_feature_key: featureKey,
+    p_source: source,
   });
   if (error) {
     throw mapDatabaseError(error);
   }
+}
+
+export async function recordMorePhotosInterest(): Promise<void> {
+  return recordPremiumInterest('more_photos', 'photo_step');
 }

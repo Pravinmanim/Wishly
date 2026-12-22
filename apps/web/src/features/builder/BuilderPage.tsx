@@ -4,8 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/useAuth.ts';
 import { RevealPlayer } from '../reveal/RevealPlayer.tsx';
 import { SenderStoryModal } from '../sharing/SenderStoryModal.tsx';
+import { AiWishModal } from './AiWishModal.tsx';
 import { PublishDialog } from './PublishDialog.tsx';
 import {
+  type PremiumFeatureKey,
   createSurpriseDraft,
   deleteSurpriseMedia,
   fetchCatalogues,
@@ -13,6 +15,7 @@ import {
   fetchSurpriseWithMedia,
   publishSurprise,
   recordMorePhotosInterest,
+  recordPremiumInterest,
   updateSurpriseDraft,
   updateSurpriseMedia,
 } from './api.ts';
@@ -55,6 +58,7 @@ export default function BuilderPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [publishedInfo, setPublishedInfo] = useState<{
     shareUrl: string;
     expiresAt: string;
@@ -331,6 +335,24 @@ export default function BuilderPage() {
     },
   });
 
+  const premiumInterestMutation = useMutation({
+    mutationFn: ({
+      featureKey,
+      source,
+    }: {
+      featureKey: PremiumFeatureKey;
+      source: string;
+    }) => recordPremiumInterest(featureKey, source),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['my_usage'] });
+    },
+    onError: (error) => {
+      setActionError(
+        error instanceof Error ? error.message : 'Could not save vote.',
+      );
+    },
+  });
+
   const publishMutation = useMutation({
     mutationFn: async () => {
       if (!form) {
@@ -554,7 +576,20 @@ export default function BuilderPage() {
             templates={catalogues.templates}
             musicTracks={catalogues.musicTracks}
             disabled={isDisabled}
+            interestedInPremiumThemes={usage.interested_features.includes(
+              'premium_themes',
+            )}
+            isRecordingThemeInterest={
+              premiumInterestMutation.isPending &&
+              premiumInterestMutation.variables?.featureKey === 'premium_themes'
+            }
             onChange={handleFormChange}
+            onRequestPremiumThemes={() =>
+              premiumInterestMutation.mutate({
+                featureKey: 'premium_themes',
+                source: 'theme_step',
+              })
+            }
           />
         ) : null}
 
@@ -588,7 +623,9 @@ export default function BuilderPage() {
               form.letter_text.trim().length > 0
             }
             isPublishing={publishMutation.isPending}
+            aiLeftToday={usage.ai_left_today}
             onChange={handleFormChange}
+            onOpenAiModal={() => setAiOpen(true)}
             onOpenPreview={() => {
               void autosave.flushNow(form);
               setPreviewOpen(true);
@@ -686,10 +723,49 @@ export default function BuilderPage() {
         shareUrl={publishedInfo?.shareUrl ?? null}
         expiresAt={publishedInfo?.expiresAt ?? null}
         recipientName={form.recipient_name}
+        interestedFeatures={usage.interested_features}
+        recordingFeature={
+          premiumInterestMutation.isPending
+            ? (premiumInterestMutation.variables?.featureKey ?? null)
+            : null
+        }
         onClose={() => setPublishDialogOpen(false)}
         onCreateStoryCard={() => {
           setPublishDialogOpen(false);
           setStoryOpen(true);
+        }}
+        onRecordInterest={(featureKey) =>
+          premiumInterestMutation.mutate({
+            featureKey,
+            source: 'publish_dialog',
+          })
+        }
+      />
+
+      <AiWishModal
+        open={aiOpen}
+        surpriseId={draftId}
+        relationshipSlug={
+          catalogues.relationships.find((r) => r.id === form.relationship_id)
+            ?.slug ?? 'friend'
+        }
+        occasionSlug={
+          catalogues.occasions.find((o) => o.id === form.occasion_id)?.slug ??
+          'birthday'
+        }
+        language={form.language}
+        recipientName={form.recipient_name}
+        senderName={form.sender_name}
+        aiLeftToday={usage.ai_left_today}
+        aiPerDay={usage.ai_per_day}
+        onClose={() => setAiOpen(false)}
+        onApply={(wish) => {
+          handleFormChange({
+            letter_text: wish.letterText,
+            ...(wish.closingMessage
+              ? { closing_message: wish.closingMessage }
+              : {}),
+          });
         }}
       />
     </section>

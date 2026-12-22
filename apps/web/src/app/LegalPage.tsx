@@ -6,31 +6,53 @@ export function LegalPage({ kind }: LegalPageProps) {
   if (kind === 'privacy') {
     return (
       <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-12 text-sm leading-6 text-ink-muted">
-        <div className="rounded-lg border border-notice-border bg-notice-surface px-4 py-2.5 text-xs text-notice-ink">
-          Draft — for review before public launch.
-        </div>
-
         <h1 className="text-2xl font-semibold tracking-tight text-ink">
           Privacy Policy
         </h1>
 
         <p>
-          During Phase 1, Wishly uses Google sign-in through Supabase Auth to
-          authenticate your account. We request only basic profile details
-          (name, email address, and Google account identifier) needed to sign
-          you in and display your account name on your dashboard.
+          Wishly is free during launch. We collect only the minimum information
+          needed to operate the service safely and improve the product.
         </p>
 
+        <h2 className="text-base font-semibold text-ink">
+          Account &amp; Surprise Content
+        </h2>
         <p>
-          Wishly is free during launch. This draft policy covers only features
-          implemented today and will be updated before additional features such
-          as photo uploads, AI wish generation, sharing links, or analytics are
-          launched.
+          When you sign in with Google through Supabase Auth, we store your
+          basic profile details (display name and account identifier) so you can
+          create and manage surprises. Uploaded photos are compressed in your
+          browser and stored in a private bucket accessible only to you and,
+          while published, through short-lived signed URLs for recipients who
+          open your share link.
         </p>
 
+        <h2 className="text-base font-semibold text-ink">AI Wish Generation</h2>
         <p>
-          Do not upload or share photos of other people without their permission
-          once upload features become available.
+          When you use &ldquo;Write with AI&rdquo;, your selected relationship,
+          occasion, tone, names, and optional detail are sent to an AI provider
+          to draft a wish. We log aggregate usage and token counts for daily
+          limits, and do not store your prompt details or generated text in the
+          usage log.
+        </p>
+
+        <h2 className="text-base font-semibold text-ink">
+          Analytics Without IP Storage
+        </h2>
+        <p>
+          We count basic funnel visits and reveal interactions using a random
+          browser identifier stored locally, without storing IP addresses. Share
+          links are stored only as one-way SHA-256 hashes.
+        </p>
+
+        <h2 className="text-base font-semibold text-ink">
+          Permissions &amp; Deletion
+        </h2>
+        <p>
+          Do not upload or share photos of other people without their
+          permission. Published links expire automatically after 30 days, and
+          unpublished drafts inactive for 60 days may be deleted along with
+          their uploaded photos.
         </p>
       </article>
     );
@@ -38,10 +60,6 @@ export function LegalPage({ kind }: LegalPageProps) {
 
   return (
     <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-12 text-sm leading-6 text-ink-muted">
-      <div className="rounded-lg border border-notice-border bg-notice-surface px-4 py-2.5 text-xs text-notice-ink">
-        Draft — for review before public launch.
-      </div>
-
       <h1 className="text-2xl font-semibold tracking-tight text-ink">
         Terms of Use
       </h1>
@@ -52,17 +70,26 @@ export function LegalPage({ kind }: LegalPageProps) {
         is free today, we will tell users beforehand.
       </p>
 
+      <h2 className="text-base font-semibold text-ink">
+        Limits &amp; Link Expiry
+      </h2>
       <p>
-        Published surprise links expire 30 days after publishing, and photo
-        limits apply (up to 5 photos per surprise). Unpublished drafts and
-        unpublished surprises that remain inactive for 60 days may be
-        automatically deleted along with their uploaded photos.
+        Standard launch limits apply: up to 5 photos per surprise, up to 10
+        surprises created per day, and up to 5 AI wish generations per day.
+        Published surprise links expire 30 days after publishing. Drafts and
+        unpublished surprises not edited for 60 days may be deleted along with
+        their uploaded photos.
       </p>
 
+      <h2 className="text-base font-semibold text-ink">
+        Acceptable Use &amp; Reporting
+      </h2>
       <p>
         By using Wishly, you agree to use it respectfully and lawfully, and to
-        have permission before uploading photos of other people once upload
-        features are available.
+        have permission before uploading photos of other people. Recipients can
+        report abusive, harmful, or unauthorized surprises using the
+        &ldquo;Report this surprise&rdquo; option on any shared link, and we may
+        disable reported surprises.
       </p>
     </article>
   );

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { trackEvent } from '../analytics/track.ts';
+import { ReportSurpriseModal } from './ReportSurpriseModal.tsx';
 import { RevealPlayer } from './RevealPlayer.tsx';
 import {
   type PublicSurpriseResult,
@@ -15,6 +17,7 @@ export default function PublicSurprisePage() {
     token: string;
     result: PublicSurpriseResult;
   } | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     const meta = document.createElement('meta');
@@ -83,10 +86,29 @@ export default function PublicSurprisePage() {
   }
 
   return (
-    <RevealPlayer
-      data={activeResult.data}
-      showFooter={activeResult.showFooter}
-    />
+    <div className="relative min-h-dvh">
+      <RevealPlayer
+        data={activeResult.data}
+        showFooter={activeResult.showFooter}
+        onEvent={(eventName) => {
+          void trackEvent(eventName, { token });
+        }}
+      />
+      <div className="fixed bottom-3 left-3 z-40">
+        <button
+          type="button"
+          onClick={() => setReportOpen(true)}
+          className="rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/65 hover:text-white"
+        >
+          Report this surprise
+        </button>
+      </div>
+      <ReportSurpriseModal
+        open={reportOpen}
+        token={token}
+        onClose={() => setReportOpen(false)}
+      />
+    </div>
   );
 }
 

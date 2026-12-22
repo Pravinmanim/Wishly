@@ -3,8 +3,17 @@
 [functions.publish-surprise]
 verify_jwt = true
 
+[functions.generate-wish]
+verify_jwt = true
+
 [functions.public-surprise]
 verify_jwt = false
 
 [functions.expire-sweep]
+verify_jwt = false
+
+[functions.track-event]
+verify_jwt = false
+
+[functions.report-surprise]
 verify_jwt = false

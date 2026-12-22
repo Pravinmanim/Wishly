@@ -6,8 +6,11 @@ export interface PublishDialogProps {
   shareUrl: string | null;
   expiresAt: string | null;
   recipientName: string;
+  interestedFeatures?: ReadonlyArray<string>;
+  recordingFeature?: string | null;
   onClose: () => void;
   onCreateStoryCard: (shareUrl: string) => void;
+  onRecordInterest?: (featureKey: 'longer_link' | 'remove_footer') => void;
 }
 
 export function PublishDialog({
@@ -15,8 +18,11 @@ export function PublishDialog({
   shareUrl,
   expiresAt,
   recipientName,
+  interestedFeatures = [],
+  recordingFeature = null,
   onClose,
   onCreateStoryCard,
+  onRecordInterest,
 }: PublishDialogProps) {
   const titleId = useId();
   const inputId = useId();
@@ -90,6 +96,46 @@ export function PublishDialog({
           cannot display this exact link again unless you republish to create a
           new one.
         </p>
+
+        {onRecordInterest ? (
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-xs">
+            {interestedFeatures.includes('longer_link') ? (
+              <p className="text-ink-muted">
+                Thanks! No payment needed. You told us you are interested in
+                longer-lasting links.
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={recordingFeature === 'longer_link'}
+                onClick={() => onRecordInterest('longer_link')}
+                className="self-start font-medium text-brand underline hover:text-brand-hover disabled:opacity-60"
+              >
+                {recordingFeature === 'longer_link'
+                  ? 'Saving...'
+                  : 'Need it to last longer? Tell us.'}
+              </button>
+            )}
+
+            {interestedFeatures.includes('remove_footer') ? (
+              <p className="text-ink-muted">
+                Thanks! No payment needed. You told us you are interested in
+                removing the footer.
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={recordingFeature === 'remove_footer'}
+                onClick={() => onRecordInterest('remove_footer')}
+                className="self-start font-medium text-brand underline hover:text-brand-hover disabled:opacity-60"
+              >
+                {recordingFeature === 'remove_footer'
+                  ? 'Saving...'
+                  : 'Remove the Made with Wishly footer? Tell us.'}
+              </button>
+            )}
+          </div>
+        ) : null}
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={inputId} className="text-xs font-medium text-ink">

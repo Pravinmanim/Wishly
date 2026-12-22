@@ -48,14 +48,17 @@ describe('App', () => {
     );
   });
 
-  it('renders static draft privacy and terms pages', () => {
+  it('renders final privacy and terms pages', () => {
     const { unmount } = renderAppAt('/privacy');
     expect(
       screen.getByRole('heading', { name: 'Privacy Policy' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Draft — for review before public launch.'),
-    ).toBeInTheDocument();
+    expect(document.body.textContent ?? '').toMatch(
+      /without storing IP addresses/i,
+    );
+    expect(document.body.textContent ?? '').not.toMatch(
+      /Draft — for review before public launch/i,
+    );
     unmount();
 
     renderAppAt('/terms');
@@ -63,6 +66,7 @@ describe('App', () => {
       screen.getByRole('heading', { name: 'Terms of Use' }),
     ).toBeInTheDocument();
     expect(document.body.textContent ?? '').toMatch(/free during launch/i);
+    expect(document.body.textContent ?? '').toMatch(/30 days/i);
     expect(document.body.textContent ?? '').toMatch(/60 days/i);
     expect(document.body.textContent ?? '').not.toMatch(
       /free forever|always free|lifetime free|unlimited/i,

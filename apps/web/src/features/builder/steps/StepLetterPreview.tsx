@@ -6,7 +6,9 @@ interface StepLetterPreviewProps {
   canPreview: boolean;
   canPublish: boolean;
   isPublishing: boolean;
+  aiLeftToday: number;
   onChange: (patch: Partial<SurpriseFormValues>) => void;
+  onOpenAiModal: () => void;
   onOpenPreview: () => void;
   onOpenStoryCard: () => void;
   onPublish: () => void;
@@ -18,7 +20,9 @@ export function StepLetterPreview({
   canPreview,
   canPublish,
   isPublishing,
+  aiLeftToday,
   onChange,
+  onOpenAiModal,
   onOpenPreview,
   onOpenStoryCard,
   onPublish,
@@ -37,11 +41,11 @@ export function StepLetterPreview({
 
         <button
           type="button"
-          disabled
-          title="AI wish suggestions arrive in Phase 4"
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink-muted opacity-60"
+          disabled={disabled}
+          onClick={onOpenAiModal}
+          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-elevated disabled:opacity-50"
         >
-          Write with AI (Phase 4)
+          Write with AI ({aiLeftToday} left)
         </button>
       </div>
 

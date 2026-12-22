@@ -10,7 +10,10 @@ interface StepThemeMusicProps {
   templates: ReadonlyArray<TemplateOption>;
   musicTracks: ReadonlyArray<MusicTrackOption>;
   disabled: boolean;
+  interestedInPremiumThemes?: boolean;
+  isRecordingThemeInterest?: boolean;
   onChange: (patch: Partial<SurpriseFormValues>) => void;
+  onRequestPremiumThemes?: () => void;
 }
 
 export function StepThemeMusic({
@@ -18,7 +21,10 @@ export function StepThemeMusic({
   templates,
   musicTracks,
   disabled,
+  interestedInPremiumThemes = false,
+  isRecordingThemeInterest = false,
   onChange,
+  onRequestPremiumThemes,
 }: StepThemeMusicProps) {
   return (
     <div className="flex flex-col gap-6">
@@ -72,6 +78,29 @@ export function StepThemeMusic({
               </button>
             );
           })}
+          {onRequestPremiumThemes ? (
+            <button
+              type="button"
+              disabled={
+                disabled ||
+                interestedInPremiumThemes ||
+                isRecordingThemeInterest
+              }
+              onClick={onRequestPremiumThemes}
+              className="flex flex-col justify-between rounded-xl border border-dashed border-border-subtle bg-surface/50 p-4 text-left transition hover:border-brand/50 disabled:opacity-80"
+            >
+              <p className="text-sm font-medium text-ink">
+                More themes — not available yet.
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                {interestedInPremiumThemes
+                  ? 'Thanks! No payment needed. You told us you are interested.'
+                  : isRecordingThemeInterest
+                    ? 'Saving...'
+                    : 'Interested? Tap to tell us.'}
+              </p>
+            </button>
+          ) : null}
         </div>
       </fieldset>
 
