@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { MysteryCardModal } from '../sharing/MysteryCardModal.tsx';
 import { buildWhatsAppShareUrl, copyShareUrl } from '../sharing/shareClient.ts';
 
 export interface PublishDialogProps {
@@ -27,6 +28,7 @@ export function PublishDialog({
   const titleId = useId();
   const inputId = useId();
   const [statusMessage, setStatusMessage] = useState('');
+  const [mysteryOpen, setMysteryOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -171,13 +173,29 @@ export function PublishDialog({
           </a>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onCreateStoryCard(shareUrl)}
-          className="min-h-10 rounded-lg border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-ink hover:bg-surface-elevated"
-        >
-          Create Story Card with link
-        </button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => onCreateStoryCard(shareUrl)}
+            className="min-h-10 rounded-lg border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-ink hover:bg-surface-elevated"
+          >
+            Create Story Card with link
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMysteryOpen(true)}
+            className="min-h-10 rounded-lg border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-ink hover:bg-surface-elevated"
+          >
+            Guess Who Mystery Card
+          </button>
+        </div>
+
+        <MysteryCardModal
+          open={mysteryOpen}
+          publicShareUrl={shareUrl}
+          onClose={() => setMysteryOpen(false)}
+        />
 
         <p
           role="status"

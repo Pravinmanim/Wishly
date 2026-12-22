@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../features/auth/useAuth.ts';
 import { PublishDialog } from '../features/builder/PublishDialog.tsx';
+import { CountdownCardModal } from '../features/sharing/CountdownCardModal.tsx';
 import {
   deleteSurprise,
   fetchCatalogues,
@@ -25,6 +26,7 @@ export function DashboardPage() {
   const { profileState, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [countdownOpen, setCountdownOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [publishedInfo, setPublishedInfo] = useState<{
     shareUrl: string;
@@ -130,20 +132,29 @@ export function DashboardPage() {
             </p>
           </div>
 
-          {isLoaded && usageQuery.data ? (
-            usageQuery.data.surprises_left_today > 0 ? (
-              <Link
-                to="/app/new"
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink transition hover:opacity-90"
-              >
-                Create surprise
-              </Link>
-            ) : (
-              <span className="rounded-lg border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-ink-muted">
-                Daily limit reached
-              </span>
-            )
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCountdownOpen(true)}
+              className="rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-sm font-medium text-ink transition hover:bg-surface-elevated"
+            >
+              Birthday Countdown
+            </button>
+            {isLoaded && usageQuery.data ? (
+              usageQuery.data.surprises_left_today > 0 ? (
+                <Link
+                  to="/app/new"
+                  className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink transition hover:opacity-90"
+                >
+                  Create surprise
+                </Link>
+              ) : (
+                <span className="rounded-lg border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-ink-muted">
+                  Daily limit reached
+                </span>
+              )
+            ) : null}
+          </div>
         </div>
 
         {profileState.status === 'loading' || profileState.status === 'idle' ? (
@@ -350,6 +361,10 @@ export function DashboardPage() {
         recipientName={publishedInfo?.recipientName ?? 'Friend'}
         onClose={() => setPublishedInfo(null)}
         onCreateStoryCard={() => setPublishedInfo(null)}
+      />
+      <CountdownCardModal
+        open={countdownOpen}
+        onClose={() => setCountdownOpen(false)}
       />
     </section>
   );

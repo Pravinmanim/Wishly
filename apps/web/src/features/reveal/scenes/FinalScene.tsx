@@ -14,6 +14,7 @@ interface FinalSceneProps {
   onReplay: () => void;
   onCreateYours: () => void;
   onOpenMoment?: () => void;
+  onOpenMystery?: () => void;
 }
 
 export function FinalScene({
@@ -28,6 +29,7 @@ export function FinalScene({
   onReplay,
   onCreateYours,
   onOpenMoment,
+  onOpenMystery,
 }: FinalSceneProps) {
   const handleEncoreConfetti = () => {
     if (reducedMotion) {
@@ -163,6 +165,16 @@ export function FinalScene({
               <p className="text-xs opacity-75" style={{ color: textColor }}>
                 Save this beautiful moment and share the happiness.
               </p>
+              {onOpenMystery ? (
+                <button
+                  type="button"
+                  onClick={onOpenMystery}
+                  className="mt-1 text-xs font-medium underline underline-offset-4 opacity-80 transition hover:opacity-100"
+                  style={{ color: accent }}
+                >
+                  Or share a &ldquo;Guess Who Sent This?&rdquo; Story card
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>

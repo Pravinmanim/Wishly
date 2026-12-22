@@ -25,6 +25,7 @@ import { LetterScene } from './scenes/LetterScene.tsx';
 import { OpeningScene } from './scenes/OpeningScene.tsx';
 import { WelcomeScene } from './scenes/WelcomeScene.tsx';
 import type { RevealEventName, RevealSurpriseData } from './types.ts';
+import { MysteryCardModal } from '../sharing/MysteryCardModal.tsx';
 import { WishlyMomentModal } from '../sharing/WishlyMomentModal.tsx';
 import { useReducedMotion } from './useReducedMotion.ts';
 import { useRevealAudio } from './useRevealAudio.ts';
@@ -116,6 +117,7 @@ function RevealPlayerInner({
   const [state, dispatch] = useReducer(revealReducer, INITIAL_REVEAL_STATE);
   const [tapBursts, setTapBursts] = useState<TapBurst[]>([]);
   const [momentOpen, setMomentOpen] = useState(false);
+  const [mysteryOpen, setMysteryOpen] = useState(false);
   const burstIdRef = useRef(0);
   const burstTimersRef = useRef<number[]>([]);
   const reducedMotion = useReducedMotion();
@@ -390,6 +392,7 @@ function RevealPlayerInner({
                 onReplay={handleReplay}
                 onCreateYours={handleCreateYours}
                 onOpenMoment={() => setMomentOpen(true)}
+                onOpenMystery={() => setMysteryOpen(true)}
               />
             ) : null}
           </AnimatePresence>
@@ -401,6 +404,11 @@ function RevealPlayerInner({
           defaultTheme={defaultMomentTheme}
           recipientFirstName={recipientFirstName}
           onClose={() => setMomentOpen(false)}
+        />
+        <MysteryCardModal
+          open={mysteryOpen}
+          defaultTheme={defaultMomentTheme}
+          onClose={() => setMysteryOpen(false)}
         />
       </div>
     </MotionConfig>

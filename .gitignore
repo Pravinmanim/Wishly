@@ -28,3 +28,7 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Playwright outputs
+test-results/
+playwright-report/

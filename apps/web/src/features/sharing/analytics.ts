@@ -3,6 +3,8 @@ export const MOMENT_SHARE_EVENTS = [
   'moment_downloaded',
   'share_sheet_opened',
   'share_link_copied',
+  'mystery_card_generated',
+  'countdown_card_generated',
 ] as const;
 
 export const SENDER_STORY_EVENTS = [
